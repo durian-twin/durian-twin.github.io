@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Quy trình xử lý · 3 ca</title>
+<!-- Khung hình cố định 1920×1080, tự thu phóng theo cửa sổ. Chữ nằm ở noi_dung.js; hình là video/ảnh nguồn không chữ. -->
+<style>
+:root{--bg:#0e1217;--panel:#161d25;--vien:#34404e;--chu:#f0f3f7;--xam:#a2b0bc;--xanh:#3ddc84;--do:#ff5a5f;--cam:#ff9f1c;--vang:#ffd60a;--xd:#3ec7e8}
+html,body{margin:0;height:100%;background:#000;color:var(--chu);font-family:"Noto Sans","Be Vietnam Pro",Arial,sans-serif;overflow:hidden}
+#stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;background:var(--bg);overflow:hidden}
+#bar{position:fixed;left:0;right:0;top:0;z-index:9;display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 12px;background:rgba(0,0,0,.8);font-size:15px}
+#bar button,#bar a{font:inherit;background:#26313d;color:#fff;border:1px solid #46596e;border-radius:6px;padding:5px 12px;cursor:pointer;text-decoration:none}
+#bar button.on{background:#277a4e;border-color:var(--xanh)}
+#bar span{color:var(--xam);margin-left:6px}
+body.an #bar{display:none}
+.media{position:absolute;left:40px;top:40px;width:1160px;height:1000px;background:#000;border-radius:14px;overflow:hidden}
+.media video{width:100%;height:100%;object-fit:contain;display:block}
+.loi{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:60px;font-size:30px;color:var(--vang)}
+.pane{position:absolute;left:1240px;top:40px;width:640px;height:1000px;background:var(--panel);border:2px solid var(--vien);border-radius:14px;padding:30px 34px;box-sizing:border-box;display:flex;flex-direction:column}
+.ten-ca{font-size:24px;color:var(--xam)}
+.buoc{font-size:28px;color:var(--cam);font-weight:700;margin-top:10px}
+h1{font-size:48px;line-height:1.22;margin:10px 0 16px}
+.mo h1{font-size:58px}
+.phu{font-size:32px;line-height:1.38;margin:0 0 10px}
+.ghi{font-size:24px;line-height:1.4;color:var(--vang);margin:8px 0}
+.tg{font-size:24px;color:var(--xam);margin-top:12px}
+.nk{margin-top:auto;background:#0b0f13;border:1px solid var(--vien);border-radius:10px;padding:14px 16px;font:16px/1.45 "DejaVu Sans Mono",monospace;color:#cfd8e0;max-height:440px;overflow:hidden;white-space:pre-wrap;word-break:break-word}
+.nk b{display:block;font:700 15px "Noto Sans",Arial,sans-serif;color:var(--xd);margin-bottom:6px}
+.xanh{color:var(--xanh)}.do{color:var(--do)}.cam{color:var(--cam)}
+.kq{position:absolute;inset:40px;background:var(--panel);border:2px solid var(--vien);border-radius:14px;padding:30px 40px;box-sizing:border-box;display:grid;grid-template-columns:1fr 520px;gap:36px}
+.kq .trai{display:flex;flex-direction:column;min-width:0}
+.kq .nk{margin-top:0;max-height:none;align-self:stretch}
+.hang{display:flex;align-items:flex-end;gap:22px;margin:6px 0 18px}
+.so{font-size:220px;font-weight:800;line-height:.9}
+.loai{font-size:46px;font-weight:700;padding-bottom:16px;white-space:nowrap}
+.dong{margin-left:auto;text-align:right;font-size:36px;font-weight:700;line-height:1.5;padding-bottom:10px}
+.bc{font-size:26px;margin-bottom:12px}
+.luoi{display:grid;gap:8px}
+.luoi figure{margin:0}
+.luoi img{display:block;object-fit:cover;background:#0b0f13;border:4px solid;border-radius:6px;box-sizing:border-box}
+.luoi figcaption{font-size:19px;color:var(--xam);margin-top:4px}
+.gc{font-size:26px;color:var(--xam);margin:14px 0 0}
+.ket{font-size:34px;font-weight:700;margin:auto 0 4px}
+.ket2{font-size:26px;color:var(--xam);margin:0}
+.gh{display:block;padding:40px 60px}
+.gh ul{list-style:none;padding:0;margin:20px 0}
+.gh li{position:relative;padding-left:56px;font-size:44px;font-weight:700;line-height:1.35;margin-bottom:34px}
+.gh li::before{content:"";position:absolute;left:4px;top:16px;width:28px;height:28px;border-radius:50%;background:var(--cam)}
+.mh{position:absolute;left:60px;bottom:40px;font-size:28px;color:var(--xam)}
+.mh b{color:var(--vang);display:block;margin-bottom:6px}
+</style>
+</head>
+<body>
+<div id="bar"></div>
+<div id="stage"></div>
+<script>window.NGUON_VIDEO = "https://github.com/mymirajane/durian-demo-site/releases/download/video-gia-lap-goc/";</script>
+<script src="noi_dung.js"></script>
+<script>
+// NGUON_VIDEO: thư mục chứa video (mặc định "video/" cạnh tệp này). Bản trên web đặt sẵn đường dẫn GitHub Release.
+const ND = window.NOI_DUNG, NGUON = window.NGUON_VIDEO || "video/", TOC = window.TOC_DO || 1;
+const st = document.getElementById("stage"), bar = document.getElementById("bar");
+let ca = "1", i = 0, tu_chay = true, hen = null;
+
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
+const vid = (ten, lap) => `<video src="${NGUON}${encodeURI(ten)}" muted playsinline autoplay ${lap ? "loop" : ""}></video>`;
+const nk = c => c.nhat_ky && c.nhat_ky.length ? `<div class="nk"><b>${esc(c.nhat_ky_tieu_de)}</b>${c.nhat_ky.map(esc).join("\n")}</div>` : "";
+
+function vua() {
+  const s = Math.min(innerWidth / 1920, innerHeight / 1080);
+  st.style.transform = `translate(-50%,-50%) scale(${s})`;
+}
+
+function canh_html(C, c) {
+  if (c.loai === "mo")
+    return `<div class="media">${vid(c.video, true)}</div><div class="pane mo"><div class="ten-ca">Quy trình xử lý</div>
+      <h1>${esc(c.tieu_de)}</h1>${c.dong.map(d => `<p class="phu">${esc(d)}</p>`).join("")}</div>`;
+  if (c.loai === "buoc")
+    return `<div class="media">${vid(c.video, false)}</div><div class="pane"><div class="ten-ca">${esc(C.ten)}</div>
+      <div class="buoc">Bước ${c.so} / 5</div><h1>${esc(c.tieu_de)}</h1><p class="phu">${esc(c.phu)}</p>
+      ${c.ghi_chu ? `<p class="ghi">${esc(c.ghi_chu)}</p>` : ""}${c.thoi_gian ? `<div class="tg">Thời gian chạy: ${esc(c.thoi_gian)}</div>` : ""}${nk(c)}</div>`;
+  if (c.loai === "ket_qua") {
+    const n = c.anh.length, sz = n >= 12 ? 90 : 140, cao = n === 12 ? Math.round(sz * 16 / 9) : sz;
+    return `<div class="kq"><div class="trai"><div class="ten-ca">${esc(C.ten)} · Bước 5 · Kết quả</div>
+      <div class="hang"><div class="so ${esc(c.mau_so)}">${esc(c.so)}</div><div class="loai">${esc(c.so_loai)}</div>
+      <div class="dong">${c.dong.map(d => `<div class="${esc(d.mau)}">${esc(d.chu)}</div>`).join("")}</div></div>
+      <div class="bc">${esc(c.bang_chung)}</div>
+      <div class="luoi" style="grid-template-columns:repeat(auto-fill,${sz}px)">${c.anh.map(a =>
+        `<figure title="${esc(a.nhan)}"><img src="${esc(a.src)}" style="width:${sz}px;height:${cao}px;border-color:${esc(a.vien)}">${n > 12 ? "" : `<figcaption>${esc(a.nhan)}</figcaption>`}</figure>`).join("")}</div>
+      <p class="gc">${esc(c.ghi_chu)}</p><p class="ket">${esc(c.ket)}</p><p class="ket2">${esc(c.ket2)}</p></div>${nk(c)}</div>`;
+  }
+  return `<div class="kq gh"><div class="ten-ca">${esc(C.ten)} · Bước 5</div><h1>${esc(c.tieu_de)}</h1>
+    <ul>${c.dong.map(d => `<li>${esc(d)}</li>`).join("")}</ul>
+    ${c.minh_hoa && c.minh_hoa.length ? `<div class="mh"><b>Chỗ MINH HOẠ trong video này:</b>${c.minh_hoa.map(d => `<div>• ${esc(d)}</div>`).join("")}</div>` : ""}</div>`;
+}
+
+function ve() {
+  clearTimeout(hen);
+  const C = ND[ca], ds = C.canh;
+  i = Math.max(0, Math.min(i, ds.length - 1));
+  const c = ds[i];
+  st.innerHTML = canh_html(C, c);
+  const v = st.querySelector("video");
+  if (v) {
+    v.playbackRate = TOC;
+    v.play().catch(() => {});
+    v.onerror = () => { v.parentNode.innerHTML = `<div class="loi">Không mở được ${esc(c.video)}.<br>Kiểm tra thư mục video/ nằm cạnh index.html.</div>`; };
+  }
+  if (c.loai === "buoc" && v) v.onended = () => { if (tu_chay) sang(1); };
+  else if (tu_chay) hen = setTimeout(() => sang(1), (c.giay || 8) * 1000);
+  history.replaceState(null, "", `#ca=${ca}&canh=${i}`);
+  thanh();
+}
+
+function sang(d) {
+  const n = ND[ca].canh.length;
+  if (i + d >= n || i + d < 0) { tu_chay = false; thanh(); return; }   // hết ca thì dừng, không tự sang ca khác
+  i += d; ve();
+}
+
+function chon(k) { ca = k; i = 0; ve(); }
+
+function thanh() {
+  const C = ND[ca];
+  bar.innerHTML = Object.keys(ND).map(k => `<button data-ca="${k}" class="${k === ca ? "on" : ""}">Ca ${k}: ${esc(ND[k].ten)}</button>`).join("") +
+    `<button data-d="-1">◀</button><button data-d="1">▶</button>
+     <button data-tu class="${tu_chay ? "on" : ""}">Tự chạy</button><button data-dau>Từ đầu</button>
+     <a href="${NGUON}${encodeURI(C.video_goc)}" target="_blank" title="${esc(C.video_goc_ghi_chu)}">Video gốc</a>
+     <button data-an>Ẩn thanh này (H)</button><button data-fs>Toàn màn hình (F)</button>
+     <span>Cảnh ${i + 1}/${C.canh.length} · ← → đổi cảnh · phím 1 2 3 đổi ca</span>`;
+}
+
+bar.addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.ca) chon(b.dataset.ca);
+  else if (b.dataset.d) { tu_chay = false; sang(+b.dataset.d); }
+  else if ("tu" in b.dataset) { tu_chay = !tu_chay; ve(); }
+  else if ("dau" in b.dataset) { tu_chay = true; i = 0; ve(); }
+  else if ("an" in b.dataset) document.body.classList.add("an");
+  else if ("fs" in b.dataset) document.documentElement.requestFullscreen?.();
+});
+addEventListener("keydown", e => {
+  if (e.key === "ArrowRight") { tu_chay = false; sang(1); }
+  else if (e.key === "ArrowLeft") { tu_chay = false; sang(-1); }
+  else if (e.key === "h" || e.key === "H") document.body.classList.toggle("an");
+  else if (e.key === "f" || e.key === "F") document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.();
+  else if (ND[e.key]) chon(e.key);
+  else if (e.key === " ") { const v = st.querySelector("video"); if (v) { v.paused ? v.play() : v.pause(); e.preventDefault(); } }
+});
+addEventListener("resize", vua);
+
+const h = new URLSearchParams(location.hash.slice(1));
+if (ND[h.get("ca")]) ca = h.get("ca");
+i = +h.get("canh") || 0;
+vua(); ve();
+</script>
+</body>
+</html>
