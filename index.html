@@ -16,7 +16,7 @@ details{margin:10px 0}details li{word-break:break-all}code{font-size:13px}
 @media(max-width:640px){body{padding:16px}.g3{grid-template-columns:1fr}}
 </style></head><body>
 <h1>Durian Twin · demo</h1>
-<p class="s">Đếm quả sầu riêng bằng video điện thoại · 23/12/2026. Trang này chỉ chứa NGUỒN GỐC: video và ảnh xuất thẳng từ thế giới Unity, không cắt, không thêm chữ. Chú thích chỉ nằm trên trang. Cảnh mô phỏng, không phải vườn thật. Riêng mục 6 (thí nghiệm 140) và mục 8 (thời gian) là kết quả đo trên cây thật và cây giả lập; ảnh mục 6 do mã vẽ, có chữ chú thích.</p>
+<p class="s">Đếm quả sầu riêng bằng video điện thoại · 23/12/2026. Trang này chỉ chứa NGUỒN GỐC: video và ảnh xuất thẳng từ thế giới Unity, không cắt, không thêm chữ. Chú thích chỉ nằm trên trang. Cảnh mô phỏng, không phải vườn thật. Riêng mục 6 (thí nghiệm 140), 8 (cập nhật Twin 23/12) và 9 (thời gian) là kết quả đo trên cây thật và cây giả lập; ảnh các mục đó do mã vẽ hoặc chụp màn hình, có chữ chú thích.</p>
 
 <h2>1. Video giả lập gốc: 46 video, 3.2 GB</h2>
 <p class="s">Quay trong thế giới Unity (HDRP) bằng người quay giả, 1080×1920, 12 khung/giây, đúng tệp đi vào pipeline đếm quả. "Đáp án" là số quả thật trên cây trong Unity.
@@ -62,14 +62,60 @@ Video nằm ở <a href="https://github.com/durian-twin/durian-twin.github.io/re
 <li>Chỉ 24–34 % mặt quả có màu thật (quả ít nhất: 8 %). Phần còn lại là vỏ sinh ra.</li>
 <li>Hình mặt khuất là hình của mẫu: chỉ để nhìn, không dùng để đếm hay đo cỡ quả.</li></ul></div>
 <div class="card"><h3>Trạng thái</h3>
-<p><b>Chưa nằm trong pipeline đếm và dựng tự động.</b> Chỉ chạy riêng cho cây video 21, đang thử cho video 10. Kết quả đang chờ duyệt.</p>
+<p><b>Chưa nằm trong pipeline đếm và dựng tự động.</b> Chạy riêng cho từng cây trên Twin: video 21, video 10 và các cây giả lập có quả (số quả có mẫu từng cây ở mục cập nhật 23/12, bảng d). Kết quả đang chờ duyệt.</p>
 <p><a href="https://durian-twin.github.io/twin/?v=gs_v21c_qua140#demo_that_co_qua_v21">Xem trên Twin: cây video 21</a>. Bản dựng “3DGS + quả mẫu mượt mọi mặt (140)” là bản mặc định của cây này.</p></div>
 
 <h2>7. Durian Twin: xem cây mẫu</h2>
 <div class="card"><p><a href="https://durian-twin.github.io/twin/">Mở Durian Twin (trang tĩnh)</a>: 9 cây dựng sẵn từ video, cây thật và cây giả lập, có quả và không quả.</p>
-<p class="s">Chỉ để xem, không nhận video mới. Số quả là số máy đếm.</p></div>
+<p class="s">Chỉ để xem, không nhận video mới. Số quả chỉ hiện ở thanh bên phải, là khoảng máy ước lượng, chưa kiểm tay (xem mục 8).</p></div>
 
-<h2>8. Thời gian chạy và dựng</h2>
+<h2>8. Cập nhật Twin 23/12: đếm lại quả mọc chùm, dựng thẳng cây, bay tới quả không bị lá che</h2>
+<p class="s">Đã đăng lên <a href="https://durian-twin.github.io/twin/">Durian Twin</a>. Số trong mục này đọc thẳng từ tệp kết quả, khi dựng trang. Ảnh do mã vẽ hoặc chụp màn hình Twin, có chữ.</p>
+
+<div class="card"><h3>a. Cây thật video 10: đếm lại quả mọc chùm, 52 → 120 quả</h3>
+<p>Bộ đếm cũ (25/11) coi hai mặt nạ <b>cùng một khung</b> là một quả bị cành chia đôi nếu chúng chạm nhau và tâm cách nhau dưới 0,35 m. Quả trong chùm sầu riêng mọc sát nhau nên cả chùm bị gộp thành một quả. Có chùm SAM 3 thấy 10 quả riêng trong cùng một khung mà vẫn bị đếm là 1.</p>
+<p>Đếm lại bằng cấu hình đếm 22/12 của app (<code>--assoc 3d (nest 0,7, khử trùng 2.0,4 mặc định), --min_views 3, --gap 6</code>): hai mặt nạ cùng khung chỉ gộp khi hộp lồng nhau ≥ 70 %, có khử trùng, quả phải thấy ở ≥ 3 khung. Dùng lại đúng mặt nạ SAM 3 đã có.</p>
+<figure class="card"><a href="cap_nhat_2312/v10_chum_sam3.jpg"><img class="w" src="cap_nhat_2312/v10_chum_sam3.jpg" alt="chùm quả SAM 3"></a>
+<figcaption>Bằng chứng: 6 "quả" của bộ đếm cũ. Mỗi màu là một vật SAM 3 riêng trong cùng một khung (10, 8, 7, 7, 5, 3 vật).</figcaption></figure>
+<ul><li><b>Giới hạn:</b> video 10 chưa có ai đếm tay, nên chưa biết 120 đúng đến đâu. Trên 4 cây giả lập (bảng b), cấu hình này lệch tổng −1 % nhưng vẫn sót 13 và thừa 12 quả.</li>
+<li>Mặt nạ dùng lại là của cách cũ (SAM 3 theo dõi quả trong video). App hiện tại tìm lại quả trên từng khung, nên số của app trên video này có thể khác.</li></ul></div>
+
+<div class="card"><h3>b. Cây giả lập: chấm lại với đáp án Unity</h3>
+<div class="tw"><table><tr><th>Cây</th><th>Đáp án</th><th>Cũ: máy đếm</th><th>Cũ: trúng / thừa / sót</th><th>Mới: máy đếm</th><th>Mới: trúng / thừa / sót</th><th>Twin hiện</th></tr>
+<tr><td>Cây GIẢ LẬP · có quả</td><td>32</td><td>48</td><td>32 / 16 / 0</td><td><b>35</b></td><td>29 / 6 / 3</td><td>32–35</td></tr><tr><td>Cây GIẢ LẬP · sai quả</td><td>60</td><td>76</td><td>59 / 17 / 1</td><td><b>56</b></td><td>52 / 4 / 8</td><td>54–56</td></tr><tr><td>Cây GIẢ LẬP · ít quả</td><td>8</td><td>11</td><td>8 / 3 / 0</td><td><b>8</b></td><td>6 / 2 / 2</td><td>8</td></tr><tr><td>Cây GIẢ LẬP · cây non</td><td>2</td><td>2</td><td>2 / 0 / 0</td><td><b>2</b></td><td>2 / 0 / 0</td><td>2</td></tr><tr><td>Cộng 4 cây</td><td>102</td><td>137 (+34 %)</td><td>101 / 36 / 1</td><td><b>101</b> (−1 %)</td><td>89 / 12 / 13</td><td></td></tr></table></div>
+<ul class="s"><li>Ghép một-một quả máy với quả thật, ngưỡng 0,3 m (như <code>cham_app.py</code>). "Cũ" là lượt dựng 22/12 trước đây có trên Twin; "mới" là bản đang đăng.</li>
+<li>Cấu hình mới bớt hẳn quả thừa (36 → 12) nhưng sót nhiều hơn (1 → 13): quả bị lá che kín, hoặc hai quả rất sát nhau bị gộp.</li>
+<li>Cây "có quả" chấm ở máy nhà: không còn ảnh gốc Unity nên căn hệ toạ độ theo các cặp quả đã ghép (lệch còn lại 3,2 cm). Cùng video chạy lại trên máy thuê ra 36 quả (29 / 7 / 3). Ba cây còn lại lấy đúng lượt máy thuê.</li>
+<li>Bộ giả lập chỉ có 4 cây ở đây, cùng một điều kiện quay: độ tin thấp.</li></ul></div>
+
+<div class="card"><h3>c. Dựng thẳng cây</h3>
+<p>Twin cũ lấy hướng lên = hướng lên trung bình của camera, tức coi như người quay cầm máy ngang. Video 10 quay ngước lên (trung bình 28° so với phương ngang), nên cây nghiêng. Cách mới: hướng lên là hướng vuông góc với mọi trục ngang của camera. Chỉ xoay khi hướng này khớp mặt đất (mặt phẳng RANSAC trên điểm thấp) trong 3° và lệch quá 3°. Cây khác giữ nguyên.</p>
+<figure class="card"><a href="cap_nhat_2312/v10_dung_thang.jpg"><img class="w" style="max-width:900px" src="cap_nhat_2312/v10_dung_thang.jpg" alt="trước sau dựng thẳng"></a>
+<figcaption>Video 10, nhìn ngang đám điểm Pi4: trước (mặt đất dốc, thân nghiêng) và sau khi xoay 24,0°.</figcaption></figure>
+<p class="s">Cây được xoay: video 10 (24,0°), Cây THẬT · chưa có quả · Cây 3 (vườn 29/11) (3,5°). Chiều cao, tán, cung quay tính lại sau khi xoay. Chỉ áp cho bản công khai; dữ liệu gốc không đổi.</p></div>
+
+<div class="card"><h3>d. Nhấp quả: bay tới góc nhìn rõ nhất, ít lá che nhất</h3>
+<div class="g" style="grid-template-columns:repeat(auto-fill,minmax(300px,1fr))">
+<figure><img class="w" src="cap_nhat_2312/v10_tong_the.jpg" alt="video 10 tổng thể"><figcaption>Video 10 sau khi dựng thẳng, 120 nhãn quả.</figcaption></figure>
+<figure><img class="w" src="cap_nhat_2312/v10_bay_toi_qua.jpg" alt="video 10 quả 1"><figcaption>Video 10, nhấp quả 1: bay tới góc thấy rõ, quả mẫu mượt.</figcaption></figure>
+<figure><img class="w" src="cap_nhat_2312/gia_lap_bay_toi_qua.jpg" alt="cây giả lập quả 3"><figcaption>Cây giả lập có quả, nhấp quả 3.</figcaption></figure></div>
+<ul><li>Với mỗi quả: thử tối đa 40 khung quay thật có thấy quả (mắt đặt theo hướng camera thật), mỗi khung 2 khoảng cách. Bắn tia từ mắt tới 29 điểm trên mặt quả, tính phần trăm tia đi qua được các đốm 3DGS (độ thấy, 0–1). Trừ điểm nếu sát mắt có nhiều lá. Chọn góc điểm cao nhất.</li>
+<li>Nhãn quả được dời lên đúng đốm quả của 3DGS (tối đa 25 cm). Quả có mẫu 140 thì đặt theo tâm mẫu.</li></ul>
+<div class="tw"><table><tr><th>Cây</th><th>Số quả Twin hiện</th><th>Độ thấy trung vị</th><th>Quả độ thấy &lt; 0,5</th><th>Quả mẫu mượt (140)</th></tr><tr><td>Cây THẬT · có quả · video 21</td><td>8</td><td>0,73</td><td>3/8</td><td>8/8 quả (thí nghiệm gốc)</td></tr><tr><td>Cây THẬT · nhiều quả · video 10</td><td>115–120</td><td>0,34</td><td>72/120</td><td>90/120 quả</td></tr><tr><td>Cây GIẢ LẬP · có quả</td><td>32–35</td><td>0,96</td><td>0/35</td><td>31/35 quả</td></tr><tr><td>Cây GIẢ LẬP · sai quả</td><td>54–56</td><td>1,00</td><td>0/56</td><td>chưa chạy xong</td></tr><tr><td>Cây GIẢ LẬP · ít quả</td><td>8</td><td>1,00</td><td>0/8</td><td>chưa chạy xong</td></tr><tr><td>Cây GIẢ LẬP · cây non</td><td>2</td><td>0,94</td><td>0/2</td><td>chưa chạy xong</td></tr></table></div>
+<p class="s">Giới hạn: video 10 tán rất dày và quay một phía (52°), nhiều quả ở góc tốt nhất vẫn bị che quá nửa. Độ thấy tính trên 3DGS nên lá mờ ảo (floater) cũng tính là che.</p></div>
+
+<div class="card"><h3>e. Cách hiện số quả trên Twin</h3>
+<ul><li>Danh sách chọn cây và cột bên trái không còn số quả. Chỉ thanh bên phải hiện một <b>khoảng</b>.</li>
+<li>Cận trên = số máy đếm được (máy thường đếm thừa). Cận dưới = số đó trừ các quả tin cậy thấp.</li>
+<li>Giới hạn: máy cũng có thể sót. Ví dụ cây giả lập sai quả: Twin hiện 54–56, đáp án 60.</li></ul></div>
+
+<div class="card"><h3>f. Giảm giật khi xoay</h3>
+<ul><li>Khi đang xoay thì vẽ ở độ phân giải thấp; dừng 0,25 s thì vẽ lại nét.</li>
+<li>Sắp xếp 3DGS tối đa khoảng 15 lần mỗi giây thay vì mỗi khung hình. Bỏ qua đốm gần như trong suốt, giới hạn cỡ đốm khi nhìn sát.</li>
+<li>Chưa đo số khung/giây trên điện thoại hay máy có GPU rời.</li></ul></div>
+
+
+<h2>9. Thời gian chạy và dựng</h2>
 <p class="s">Số đo thật, lấy từ log và tệp kết quả. "s" là giây. Ô "chưa đo" là không còn log hoặc chưa từng đo, không ước đoán.</p>
 <div class="tw"><table class="tg"><tr><th>Cây</th><th>Video</th><th>SAM 3 tìm quả</th><th>Pi4 dựng 3D</th><th>Gộp quả 3D, đếm</th><th>Huấn luyện 3DGS</th><th>Dựng twin</th><th>Có số quả sau</th><th>Xong hết</th><th>Máy chạy</th></tr><tr><td>Thật · có quả · video 21</td><td>38,8 s · 233 khung</td><td>chưa đo</td><td>chưa đo</td><td>chưa đo</td><td>479 s (≈ 8 phút)<br><span>7000 bước, 233 ảnh 540×960</span></td><td>chưa đo</td><td>chưa đo</td><td>chưa đo</td><td>Máy nhà, GPU 8 GB (WSL) · 20/11</td></tr><tr><td>Thật · nhiều quả · video 10</td><td>36,2 s · 217 khung</td><td>3387 s (≈ 56 phút)<br><span>cách cũ: theo dõi quả trong video</span></td><td>153 s</td><td>chưa đo riêng</td><td>170 s<br><span>7000 bước, 217 ảnh 540×960; thêm 360 s tính tư thế camera</span></td><td>chưa đo</td><td>3767 s (≈ 63 phút)<br><span>cả lượt SAM 3 + Pi4 + gộp</span></td><td>chưa đo</td><td>Máy nhà, GPU 8 GB (WSL) · 20/11 (đếm), 10/12 (3DGS)</td></tr><tr><td>Thật · chưa có quả · Cây 3</td><td>60,4 s · 240 khung<br><span>+ 2 video trong tán (124 + 150 khung)</span></td><td>131 s<br><span>cách cũ, video đi quanh</span></td><td>257 s<br><span>3 video, 514 khung</span></td><td>không có quả</td><td>607 s (≈ 10 phút)<br><span>12000 bước, 129 ảnh 720×1280</span></td><td>chưa đo</td><td>không có quả</td><td>chưa đo</td><td>Máy nhà, GPU 8 GB (WSL) · 4/12</td></tr><tr><td>Thật · chưa có quả · Cây 1 non</td><td>50,3 s · 240 khung<br><span>+ 2 video trong tán (51 + 118 khung)</span></td><td>130 s<br><span>cách cũ, video đi quanh</span></td><td>201 s<br><span>3 video, 409 khung</span></td><td>không có quả</td><td>690 s (≈ 12 phút)<br><span>12000 bước, 155 ảnh 720×1280</span></td><td>111 s</td><td>không có quả</td><td>chưa đo</td><td>Máy nhà, GPU 8 GB (WSL) · 3/12</td></tr><tr><td>Giả lập · có quả (đáp án 32)</td><td>45,2 s · 100 khung</td><td>44 s</td><td>42 s</td><td>21 s</td><td>81 s<br><span>3000 bước, 99 ảnh 540×960</span></td><td>21 s</td><td>129 s</td><td>207 s</td><td>Máy nhà, GPU 8 GB · 22/12</td></tr><tr><td>Giả lập · sai quả (đáp án 60)</td><td>46,4 s · 100 khung</td><td>46 s</td><td>41 s</td><td>33 s</td><td>82 s<br><span>3000 bước, 100 ảnh 540×960</span></td><td>28 s</td><td>141 s</td><td>209 s</td><td>Máy nhà, GPU 8 GB · 22/12</td></tr><tr><td>Giả lập · ít quả (đáp án 8)</td><td>46,2 s · 100 khung</td><td>43 s</td><td>41 s</td><td>11 s</td><td>80 s<br><span>3000 bước, 97 ảnh 540×960</span></td><td>23 s</td><td>116 s</td><td>203 s</td><td>Máy nhà, GPU 8 GB · 22/12</td></tr><tr><td>Giả lập · cây non (đáp án 2)</td><td>32,2 s · 100 khung</td><td>43 s</td><td>41 s</td><td>8 s</td><td>78 s<br><span>3000 bước, 100 ảnh 540×960</span></td><td>19 s</td><td>112 s</td><td>200 s</td><td>Máy nhà, GPU 8 GB · 22/12</td></tr><tr><td>Giả lập · ra hoa, chưa quả</td><td>45,2 s · 100 khung</td><td>43 s</td><td>43 s</td><td>7 s</td><td>77 s<br><span>3000 bước, 100 ảnh 540×960</span></td><td>15 s</td><td>113 s</td><td>200 s</td><td>Máy nhà, GPU 8 GB · 22/12</td></tr><tr><td>Thật · video 21, chạy lại kiểu app<br><span>không phải bản trên Twin</span></td><td>38,8 s · 100 khung</td><td>51 s</td><td>43 s</td><td>chưa đo</td><td>68 s<br><span>3000 bước, 100 ảnh 540×960</span></td><td>chưa đo</td><td>chưa đo</td><td>chưa đo<br><span>chạy lại sau lỗi</span></td><td>Máy thuê, GPU 24 GB · 22/12</td></tr></table></div>
 <ul class="s">
