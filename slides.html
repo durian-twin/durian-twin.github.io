@@ -1,0 +1,468 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Durian Twin: cây giả lập và thuật toán đếm quả, đếm cành</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;800&display=swap">
+<style>
+:root{--ink:#12261B;--ink2:#1F3D2C;--paper:#F6F3E8;--paper2:#EAE4CF;--softd:#4D5C51;--softl:#C6D6C9;--gold:#E3B93C;--green:#277A4E;--orange:#B9531A;--line:#CFC8AC;--card:#FFFDF6}
+section{font-family:'Be Vietnam Pro',Arial,sans-serif;box-sizing:border-box;padding:128px;background:var(--paper);color:var(--ink);position:relative}
+section.dark{background:var(--ink);color:var(--paper)}
+section.foot{padding:128px 128px 160px}
+.eyebrow{font-size:24px;line-height:1.3;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--green);margin:0 0 20px}
+.dark .eyebrow{color:var(--gold)}
+h1{font-size:88px;line-height:1.06;font-weight:800;margin:0;letter-spacing:-.01em}
+h2{font-size:56px;line-height:1.12;font-weight:800;margin:0 0 36px;letter-spacing:-.01em}
+h3{font-size:32px;line-height:1.2;font-weight:700;margin:0 0 12px}
+p,li{font-size:28px;line-height:1.4;margin:0}
+.lead{font-size:32px;line-height:1.35}
+.soft{color:var(--softd)}
+.dark .soft{color:var(--softl)}
+.small{font-size:24px;line-height:1.35}
+.source{position:absolute;left:128px;right:128px;bottom:64px;font-size:24px;line-height:1.3;color:var(--softd)}
+.dark .source{color:var(--softl)}
+.row{display:flex;gap:32px}
+.col{display:flex;flex-direction:column;gap:24px}
+.card{box-sizing:border-box;background:var(--card);border:2px solid var(--line);border-radius:20px;padding:32px}
+.dark .card{background:var(--ink2);border-color:#2F5A43}
+.big{font-size:112px;font-weight:800;line-height:1;letter-spacing:-.02em;margin:0 0 12px;color:var(--green)}
+.dark .big{color:var(--gold)}
+.big.warn{color:var(--orange)}
+.num{font-weight:800;font-size:32px;color:var(--green)}
+.warn-t{color:var(--orange);font-weight:600}
+.ok-t{color:var(--green);font-weight:600}
+table{border-collapse:collapse;width:100%}
+th{font-size:24px;line-height:1.2;font-weight:600;text-align:left;padding:14px 18px;background:var(--ink);color:var(--paper)}
+td{font-size:28px;line-height:1.2;padding:12px 18px;border-bottom:2px solid var(--line)}
+table.dense td{font-size:24px;padding:9px 18px}
+th.r,td.r{text-align:right}
+tr.total td{font-weight:800;background:var(--paper2)}
+.step{display:flex;gap:24px;align-items:flex-start;padding:20px 28px}
+.step .num{flex:none;width:40px;margin:0}
+.col .step p{margin:0}
+.bar-row{display:flex;align-items:center;gap:24px}
+.bar-row .lab{flex:none;width:640px}
+.bar-row .lab p{margin:0}
+.bar-row .bar{flex:none;height:40px;border-radius:8px}
+.bar-row .val{margin:0;font-weight:800;font-size:32px}
+.chev{font-size:56px;font-weight:800;color:var(--gold);line-height:1;margin:0}
+.pill{display:inline-block;border-radius:999px;padding:4px 18px;font-size:24px;font-weight:600;background:var(--gold);color:var(--ink)}
+img.shot{border-radius:16px;display:block}
+.dark .num{color:var(--gold)}
+
+html,body{margin:0;height:100%;background:#0b1510;overflow:hidden;font-family:'Be Vietnam Pro',Arial,sans-serif}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0}
+.slide{position:absolute;inset:0;width:1920px;height:1080px;overflow:hidden;display:none}
+.slide.on{display:block}
+.slide>section{width:1920px;height:1080px;margin:0}
+#hud{position:fixed;left:0;right:0;bottom:0;display:flex;gap:12px;align-items:center;padding:6px 14px;background:rgba(10,20,14,.82);color:#cfe3d4;font-size:14px;z-index:9}
+#hud b{color:#E3B93C}#hud button{background:#1F3D2C;color:#F6F3E8;border:1px solid #2F5A43;border-radius:6px;padding:3px 10px;cursor:pointer;font:inherit}
+#hud .sp{flex:1}
+#notes{position:fixed;left:0;right:0;bottom:34px;max-height:34%;overflow:auto;padding:14px 22px;background:rgba(10,20,14,.94);color:#F6F3E8;font-size:18px;line-height:1.45;display:none;z-index:8}
+#notes.on{display:block}
+@media print{html,body{overflow:visible;background:#fff}#hud,#notes{display:none!important}#stage{position:static;transform:none!important;width:auto;height:auto}
+.slide{display:block!important;position:relative;page-break-after:always}@page{size:1920px 1080px;margin:0}}
+</style></head><body>
+<div id="stage">
+<div class="slide" data-id="cover">
+<section id="cover" class="dark" data-transition="fade">
+<div style="position:absolute;left:128px;top:0;bottom:0;width:800px;display:flex;flex-direction:column;justify-content:center">
+<p class="eyebrow">Durian Twin · 22/12/2026</p>
+<h1>Đếm quả và đếm cành sầu riêng bằng video điện thoại</h1>
+<p class="lead soft" style="margin-top:40px">Cây giả lập, video, ba thuật toán, bảng số đo</p>
+</div>
+<img class="shot" src="assets/img/twin_v21.jpg" alt="Giao diện Durian Twin: cây sầu riêng có quả, ảnh quay, dựng lại 3D và mặt nạ quả" style="position:absolute;left:1020px;top:292px;width:772px;height:483px;object-fit:cover">
+
+</section>
+
+</div>
+<div class="slide" data-id="tom-tat">
+<section id="tom-tat" class="foot">
+<p class="eyebrow">Tóm tắt</p>
+<h2>Kết quả chính trong một trang</h2>
+<div class="row">
+<div class="card" style="flex:1"><p class="big">88,4 %</p><h3>quả thật tìm thấy</h3><p class="soft">559 trên 632 quả, 20 video giả lập cây chín</p></div>
+<div class="card" style="flex:1"><p class="big">−1 %</p><h3>tổng đếm so với số thật</h3><p class="soft">624 đếm, 632 thật; sai trung bình mỗi video 7 %</p></div>
+<div class="card" style="flex:1"><p class="big">0</p><h3>quả thừa ở cây chưa có quả</h3><p class="soft">ở cả 6 giai đoạn chưa có quả: máy không bịa ra quả</p></div>
+</div>
+<div class="row" style="margin-top:32px">
+<div class="card" style="flex:1"><h3>Cây thật</h3><p>Video 21: máy đếm 8, chủ vườn đếm 7–8. Cây 5, 8, 9 chưa có trái: máy đếm 0.</p></div>
+<div class="card" style="flex:1"><h3>Còn thiếu</h3><p>Đếm cành chưa có số đếm ngoài vườn. Quả non chỉ tìm được 44 %.</p></div>
+</div>
+<p class="source">Cây giả lập, một lượt chạy thật trên máy thuê ngày 22/12; mới có một video thật được đếm tay.</p>
+
+</section>
+
+</div>
+<div class="slide" data-id="vi-sao-gia-lap">
+<section id="vi-sao-gia-lap" class="dark foot">
+<p class="eyebrow">Phần 1 · Cây giả lập</p>
+<h2>Vì sao dựng cây giả lập</h2>
+<div class="row">
+<div class="card" style="flex:1"><p class="big">1</p><h3>Có đáp án</h3><p class="soft">Mỗi quả trong thế giới giả lập có toạ độ thật, nên đếm trúng, thừa, sót được chấm từng quả.</p></div>
+<div class="card" style="flex:1"><p class="big">2</p><h3>Thử nhanh</h3><p class="soft">Một video chạy trọn pipeline 3–5 phút. Ngoài vườn phải chờ ngày quay, và chưa ai đếm tay mọi quả.</p></div>
+<div class="card" style="flex:1"><p class="big">3</p><h3>Nhiều kiểu cây</h3><p class="soft">Ít quả, sai quả, tán rộng, tán thưa, tán dày, cây non; từng giai đoạn từ sau thu hoạch đến trái lớn.</p></div>
+</div>
+<p class="lead" style="margin-top:48px">Video giả lập là bộ mẫu: đi vào pipeline y như video thật, rồi chấm với cây gốc.</p>
+<p class="source">Cây giả lập dựng trong Unity 6 (HDRP). Phần dựng 3D chỉ được xem khung ảnh; đáp án chỉ dùng để chấm.</p>
+
+</section>
+
+</div>
+<div class="slide" data-id="cach-dung">
+<section id="cach-dung" class="foot">
+<p class="eyebrow">Phần 1 · Cây giả lập</p>
+<h2>Cây được dựng như thế nào</h2>
+<div class="row" style="gap:48px;align-items:flex-start">
+<div class="col" style="flex:1;gap:20px">
+<div class="card step"><p class="num">1</p><p><b>Thân, cành:</b> sinh theo quy tắc, cành chính xếp tầng cách nhau 0,5–0,7 m, mỗi tầng 3–4 cành.</p></div>
+<div class="card step"><p class="num">2</p><p><b>Lá, vỏ, quả:</b> lấy từ ảnh vườn thật; 32 khuôn quả đo từ ảnh quả, 5 màu.</p></div>
+<div class="card step"><p class="num">3</p><p><b>Ánh sáng:</b> 7 chế độ, từ nắng sáng, nắng trưa, chiều đến âm u.</p></div>
+<div class="card step"><p class="num">4</p><p><b>Người quay:</b> mô hình người đi theo chuyển động thật; điện thoại giả có nhoè và rung tay.</p></div>
+</div>
+<img class="shot" src="assets/img/vuon_gia_lap.jpg" alt="Bốn góc nhìn vườn sầu riêng giả lập: nắng cũ, nắng mới, tia nắng và nhìn từ trên" style="width:760px;height:394px;object-fit:cover;flex:none">
+</div>
+<p class="source">Thế giới giả lập không có gió, mưa. Ảnh: vườn giả lập, bốn chế độ ánh sáng.</p>
+
+</section>
+
+</div>
+<div class="slide" data-id="cac-kieu-cay">
+<section id="cac-kieu-cay" class="foot">
+<p class="eyebrow">Phần 1 · Cây giả lập</p>
+<h2>11 cây, nhiều kiểu tán và số quả</h2>
+<table class="dense">
+<tr><th>Cây</th><th>Kiểu cây</th><th class="r">Quả thật</th><th class="r">Máy đếm</th><th class="r">Trúng</th><th class="r">Thừa</th></tr>
+<tr><td>1</td><td>vừa</td><td class="r">32</td><td class="r">48</td><td class="r">32</td><td class="r">16</td></tr>
+<tr><td>2</td><td>sai quả</td><td class="r">60</td><td class="r">76</td><td class="r">59</td><td class="r">17</td></tr>
+<tr><td>3</td><td>ít quả</td><td class="r">8</td><td class="r">11</td><td class="r">8</td><td class="r">3</td></tr>
+<tr><td>4</td><td>tán rộng</td><td class="r">34</td><td class="r">49</td><td class="r">32</td><td class="r">17</td></tr>
+<tr><td>5</td><td>tán cao</td><td class="r">34</td><td class="r">47</td><td class="r">34</td><td class="r">13</td></tr>
+<tr><td>6</td><td>tán thưa</td><td class="r">24</td><td class="r">34</td><td class="r">24</td><td class="r">10</td></tr>
+<tr><td>7</td><td>tán dày</td><td class="r">26</td><td class="r">28</td><td class="r">23</td><td class="r">5</td></tr>
+<tr><td>8</td><td>cây non</td><td class="r">2</td><td class="r">2</td><td class="r">2</td><td class="r">0</td></tr>
+<tr><td>9</td><td>sai quả</td><td class="r">60</td><td class="r">77</td><td class="r">54</td><td class="r">23</td></tr>
+<tr><td>10</td><td>vừa</td><td class="r">32</td><td class="r">31</td><td class="r">31</td><td class="r">0</td></tr>
+<tr><td>11</td><td>tán rộng</td><td class="r">34</td><td class="r">32</td><td class="r">27</td><td class="r">5</td></tr>
+</table>
+<p class="source">Một video mỗi cây (giai đoạn trái lớn, đi dạo quanh cây, nắng sáng, 1080p). Cây 1 đo bằng mã cũ, cây 2–9 mã giữa, cây 10–11 mã mới có khử trùng: số đếm của ba nhóm không so thẳng với nhau.</p>
+
+</section>
+
+</div>
+<div class="slide" data-id="vong-doi">
+<section id="vong-doi" class="dark foot">
+<p class="eyebrow">Phần 1 · Cây giả lập</p>
+<h2>Một cây, chín giai đoạn của mùa vụ</h2>
+<div class="row" style="gap:48px;align-items:flex-start">
+<img class="shot" src="assets/img/giai_doan.jpg" alt="Lưới chín giai đoạn của cây 1: từ sau thu hoạch đến trái lớn và sự cố rụng lá nặng; mỗi ô gồm cây thật và bản máy dựng" style="width:900px;height:605px;object-fit:cover;flex:none">
+<div class="col" style="gap:12px;flex:1">
+<p><b>1</b> Sau thu hoạch</p>
+<p><b>2</b> Ra cơi đọt</p>
+<p><b>3</b> Xiết nước, rụng lá</p>
+<p><b>4</b> Nhú mắt cua</p>
+<p><b>5</b> Nở hoa</p>
+<p><b>6</b> Trái non</p>
+<p><b>7</b> Nuôi trái</p>
+<p><b>8</b> Trái lớn</p>
+<p class="soft">Thêm một sự cố: rụng lá nặng.</p>
+</div>
+</div>
+<p class="source">Mỗi ô: bên trái cây thật (chấm vàng là quả), bên phải bản máy dựng từ video. Năm giai đoạn đầu không có quả: máy phải đếm 0.</p>
+
+</section>
+
+</div>
+<div class="slide" data-id="gia-vs-that">
+<section id="gia-vs-that" class="foot">
+<p class="eyebrow">Phần 1 · Cây giả lập</p>
+<h2>Giống đời thật đến đâu</h2>
+<div class="row" style="gap:48px;align-items:flex-start">
+<div class="col" style="gap:16px;flex:none;width:960px">
+<img class="shot" src="assets/img/gai_hang1.jpg" alt="Ảnh vỏ sầu riêng thật cạnh hai bản giả lập: gai cũ và gai mới" style="width:960px;height:497px;object-fit:cover">
+<p class="small soft">Từ trái sang: ảnh quả thật, gai cũ, gai mới của quả giả lập.</p>
+</div>
+<div class="col" style="gap:24px;flex:1">
+<div class="card"><h3 class="ok-t">Đã giống</h3><p>Dáng quả, gai, màu vỏ, lá và vỏ thân lấy từ ảnh thật; có nhoè và rung của điện thoại.</p></div>
+<div class="card"><h3 class="warn-t">Còn giả</h3><p>Tán hình tháp, lá rỉ sét quá to, gai và cành đều, hàng cây xa lặp lại, không gió, không mưa.</p></div>
+<p class="lead">Một tác tử chấm độc lập cho 5/10 so với ảnh vườn thật; mục tiêu là 8.</p>
+</div>
+</div>
+<p class="source">Điểm do một tác tử chấm ảnh (4,5 → 5,5 → 5,0 qua ba vòng sửa): ý kiến tham khảo, không phải đo.</p>
+
+</section>
+
+</div>
+<div class="slide" data-id="video-that">
+<section id="video-that" class="dark foot">
+<p class="eyebrow">Phần 2 · Video quay</p>
+<h2>Video quay thật ngoài vườn</h2>
+<div class="row">
+<div class="card" style="flex:1"><p class="big">21</p><h3>video bộ đầu</h3><p class="soft">569 giây, iPhone 16 Pro và 15 Plus, 1080p và 4K; 3 video là cà phê.</p></div>
+<div class="card" style="flex:1"><p class="big">56</p><h3>video vườn 29/11</h3><p class="soft">3172 giây, iPhone 12 Pro 15 video và Xiaomi 14T 41 video.</p></div>
+<div class="card" style="flex:1"><p class="big">10</p><h3>cây sầu riêng</h3><p class="soft">cùng 3 cây bưởi; lúc quay chưa có trái.</p></div>
+</div>
+<p class="lead" style="margin-top:40px">Quay đi vòng quanh cây, lại gần thân và cành, quét lên tán. Chỉ <b>video 21</b> có số đếm tay: chủ vườn đếm 7–8.</p>
+<p class="source">Video bộ đầu là HDR (HLG): khi tách khung chưa chỉnh tone, ảnh hưởng tới độ đếm chưa kiểm.</p>
+
+</section>
+
+</div>
+<div class="slide" data-id="video-gia-lap">
+<section id="video-gia-lap" class="foot">
+<p class="eyebrow">Phần 2 · Video quay</p>
+<h2>Video giả lập: cùng đường vào pipeline</h2>
+<div class="row" style="gap:48px;align-items:flex-start">
+<div class="col" style="gap:24px;flex:1">
+<div class="card"><p class="big" style="font-size:88px">46</p><h3>video, 1080×1920</h3><p class="soft">dài 10–52 giây, góc nhìn dọc 57°, như điện thoại cầm dọc.</p></div>
+<div class="card"><h3>7 đường quay</h3><p class="small">đi dạo quanh cây · một vòng · đi dưới tán · một phía · đi ngang theo lối · lại gần rồi ngược lên · đứng từng chỗ quét lên</p></div>
+</div>
+<img class="shot" src="assets/img/duong_quay.jpg" alt="Bốn đường quay mẫu: bản đồ đường đi và sáu khung ảnh mỗi đường" style="width:694px;height:640px;object-fit:cover;flex:none">
+</div>
+<p class="source">Video gửi qua ứng dụng như video thật, rồi chấm với cây gốc. Hình: bản đồ đường đi (xanh bắt đầu, đỏ kết thúc) và sáu khung mỗi đường.</p>
+
+</section>
+
+</div>
+<div class="slide" data-id="pipeline">
+<section id="pipeline" class="dark foot">
+<p class="eyebrow">Phần 3 · Thuật toán</p>
+<h2>Từ video điện thoại đến số quả và số cành</h2>
+<div class="row" style="gap:24px">
+<div class="card" style="flex:1"><p class="num">1</p><h3>Video</h3><p class="small soft">điện thoại cầm tay, quay quanh cây</p></div>
+<div class="card" style="flex:1"><p class="num">2</p><h3>Tách khung</h3><p class="small soft">6 khung mỗi giây</p></div>
+<div class="card" style="flex:1"><p class="num">3</p><h3>SAM 3</h3><p class="small soft">tìm quả, thân, cành trên từng khung, nối thành chuỗi</p></div>
+<div class="card" style="flex:1"><p class="num">4</p><h3>Pi4</h3><p class="small soft">dựng 3D: tư thế máy và điểm 3D</p></div>
+<div class="card" style="flex:1"><p class="num">5</p><h3>Gộp trong 3D</h3><p class="small soft">mỗi quả một cụm, bỏ cụm quá ít khung</p></div>
+<div class="card" style="flex:1"><p class="num">6</p><h3>Twin</h3><p class="small soft">đám điểm, ảnh 3D, số quả, số cành</p></div>
+</div>
+<div class="row" style="gap:24px;margin-top:48px">
+<div class="card" style="flex:1"><h3>Thuật toán 1</h3><p><b>Đếm quả bằng gộp trong 3D</b></p><p class="soft">Chuỗi thấy ở nhiều khung và cùng một chỗ là một quả.</p></div>
+<div class="card" style="flex:1"><h3>Thuật toán 2</h3><p><b>Đếm cành từ trục thân</b></p><p class="soft">Tìm trục thân, rồi chỗ cành toả ra, nhiều khung bỏ phiếu.</p></div>
+<div class="card" style="flex:1"><h3>Thuật toán 3</h3><p><b>Hỗ trợ quay bằng mặt nạ độ phủ</b></p><p class="soft">Báo người quay chỗ nào chưa đủ khung hình.</p></div>
+</div>
+<p class="source">Ba trang tiếp theo trình bày từng thuật toán.</p>
+
+</section>
+
+</div>
+<div class="slide" data-id="tt-dem-qua">
+<section id="tt-dem-qua" class="foot">
+<p class="eyebrow">Phần 3 · Thuật toán 1</p>
+<h2>Đếm quả bằng gộp trong 3D</h2>
+<div class="row" style="gap:48px;align-items:flex-start">
+<div class="col" style="flex:1;gap:16px">
+<div class="card step"><p class="num">1</p><p>SAM 3 tìm quả trên từng khung (câu hỏi “durian”) và nối mặt nạ thành chuỗi.</p></div>
+<div class="card step"><p class="num">2</p><p>Pi4 cho tư thế máy; mỗi chuỗi thành một điểm trong không gian 3D.</p></div>
+<div class="card step"><p class="num">3</p><p>Hai chuỗi chồng lên nhau trong 3D (độ lồng 0,7) là cùng một quả: gộp lại.</p></div>
+<div class="card step"><p class="num">4</p><p>Chỉ giữ quả thấy ít nhất 3 khung; chuỗi 2 khung phần lớn là nhiễu.</p></div>
+<div class="card step"><p class="num">5</p><p>Khử trùng: gộp các cụm sát nhau mà thật ra là một quả.</p></div>
+</div>
+<img class="shot" src="assets/img/qua_48.jpg" alt="48 cụm máy đếm trên cây giả lập 1, viền xanh là trúng quả thật, viền đỏ là thừa; mỗi ô ghi số khung nhìn thấy" style="width:427px;height:640px;object-fit:cover;flex:none">
+</div>
+<p class="source">Hình: 48 cụm máy đếm trên cây 1, lần chạy đầu trước khi khử trùng (xanh trúng, đỏ thừa). Quả trúng thường thấy hàng chục khung, quả thừa phần lớn chỉ vài khung.</p>
+
+</section>
+
+</div>
+<div class="slide" data-id="tt-dem-canh">
+<section id="tt-dem-canh" class="foot">
+<p class="eyebrow">Phần 3 · Thuật toán 2</p>
+<h2>Đếm cành từ trục thân</h2>
+<div class="row" style="gap:48px;align-items:flex-start">
+<div class="col" style="flex:1;gap:16px">
+<div class="card step"><p class="num">1</p><p>SAM 3 tìm vùng gỗ (thân, cành) trên từng khung.</p></div>
+<div class="card step"><p class="num">2</p><p>Tự tìm trục thân cây; mọi khung được xếp theo độ cao dọc trục.</p></div>
+<div class="card step"><p class="num">3</p><p>Mỗi chỗ cành toả ra khỏi thân là một giả thuyết; nhiều khung cùng bỏ phiếu.</p></div>
+<div class="card step"><p class="num">4</p><p>Chọn dần giả thuyết tốt nhất, không cho hai cành chiếm một chỗ.</p></div>
+<div class="card step"><p class="num">5</p><p>Gắn mức chắc chắn cho từng cành: chắc, khá chắc, có thể.</p></div>
+</div>
+<div class="col" style="gap:16px;flex:none;width:800px">
+<img class="shot" src="assets/img/canh_cay3.jpg" alt="Ba đoạn thân cây 3 theo độ cao với các cành được đánh dấu bằng đường xanh và cam kèm mã C03, C05" style="width:800px;height:474px;object-fit:cover">
+<p class="small soft">Cây 3 theo ba đoạn cao (0,2–1,5 m; 1,5–2,7 m; 2,7–4,2 m). Đường xanh và cam là hai mức chắc chắn khác nhau.</p>
+</div>
+</div>
+<p class="source">Chạy từ video của chính cây; không cần cảm biến độ sâu.</p>
+
+</section>
+
+</div>
+<div class="slide" data-id="tt-ho-tro-quay">
+<section id="tt-ho-tro-quay" class="foot">
+<p class="eyebrow">Phần 3 · Thuật toán 3</p>
+<h2>Hỗ trợ quay bằng mặt nạ độ phủ</h2>
+<div class="row" style="gap:48px;align-items:flex-start">
+<div class="col" style="flex:1;gap:24px">
+<table>
+<tr><th>Cách quay</th><th class="r">Quả đủ</th><th class="r">Vỏ</th><th class="r">Lá</th><th class="r">Giây</th></tr>
+<tr><td>Theo quy trình</td><td class="r">98,9 %</td><td class="r">89 %</td><td class="r">78 %</td><td class="r">121</td></tr>
+<tr><td>Quy trình + mặt nạ 24 ô</td><td class="r">97,0 %</td><td class="r">82 %</td><td class="r">73 %</td><td class="r">125</td></tr>
+<tr><td>Quy trình + mặt nạ độ sâu</td><td class="r">96,8 %</td><td class="r">80 %</td><td class="r">71 %</td><td class="r">90</td></tr>
+<tr><td>Mặt nạ độ sâu từ mốc đầu</td><td class="r">97,0 %</td><td class="r">66 %</td><td class="r">42 %</td><td class="r">67</td></tr>
+</table>
+<p>Mặt nạ độ sâu rút ngắn thời gian quay 25–45 % mà phần quả đủ gần như giữ nguyên.</p>
+</div>
+<img class="shot" src="assets/img/ho_tro_2.jpg" alt="Hai khung màn hình quay: phủ 48 % với gợi ý đi sang trái, và phủ 86 % với thông báo đã đủ" style="width:720px;height:640px;object-fit:cover;flex:none">
+</div>
+<p class="source">Chỉ trong giả lập, người quay giả, 12 cây × 3 lần. Độ phủ tính theo đáp án thế giới giả lập (thấy từ ≥ 3 khung, ≥ 3 hướng), không phải số đếm. Chưa thử với người thật.</p>
+
+</section>
+
+</div>
+<div class="slide" data-id="so-dem-qua">
+<section id="so-dem-qua" class="foot">
+<p class="eyebrow">Phần 4 · Số đo</p>
+<h2>Đếm quả trên 20 video giả lập cây chín</h2>
+<table>
+<tr><th>Nhóm</th><th class="r">Video</th><th class="r">Quả thật</th><th class="r">Trúng</th><th class="r">Thừa</th><th class="r">Máy đếm</th><th class="r">Tìm thấy</th><th class="r">Đúng</th></tr>
+<tr><td>Cây 1 (chọn tham số)</td><td class="r">12</td><td class="r">384</td><td class="r">338</td><td class="r">30</td><td class="r">368</td><td class="r">88,0 %</td><td class="r">91,8 %</td></tr>
+<tr><td>Cây 2–9 (giữ riêng)</td><td class="r">8</td><td class="r">248</td><td class="r">221</td><td class="r">35</td><td class="r">256</td><td class="r">89,1 %</td><td class="r">86,3 %</td></tr>
+<tr class="total"><td>Tất cả</td><td class="r">20</td><td class="r">632</td><td class="r">559</td><td class="r">65</td><td class="r">624</td><td class="r">88,4 %</td><td class="r">89,6 %</td></tr>
+</table>
+<div class="row" style="margin-top:40px">
+<div class="card" style="flex:1"><h3>Tổng đếm</h3><p>624 so với 632 thật: lệch −1 %, sai trung bình mỗi video 7 %.</p></div>
+<div class="card" style="flex:1"><h3>Quả non, nuôi trái</h3><p>Tìm 98 trên 222 quả (44 %), không có quả thừa.</p></div>
+<div class="card" style="flex:1"><h3>Thời gian</h3><p>Khoảng 3–5 phút mỗi video, từ video đến số quả.</p></div>
+</div>
+<p class="source">Trúng: quả máy đếm nằm trong 30 cm quả thật. Tìm thấy = trúng / quả thật. Đúng = trúng / máy đếm. Chạy lại 22/12 trên máy thuê; bỏ 1 video đường máy thẳng và 1 video chưa chạy được.</p>
+
+</section>
+
+</div>
+<div class="slide" data-id="cai-tien">
+<section id="cai-tien" class="foot">
+<p class="eyebrow">Phần 4 · Số đo</p>
+<h2>Mỗi cải tiến làm số đếm đổi thế nào</h2>
+<div class="col" style="gap:20px">
+<div class="bar-row"><div class="lab"><p><b>Cũ: lồng 0, thấy ≥ 2 khung</b></p><p class="small soft">trúng 566 · thừa 170 · tổng 736 (+6 %)</p></div><div class="bar" style="width:146px;background:#8C8A78"></div><p class="val">10 %</p></div>
+<div class="bar-row"><div class="lab"><p><b>Lồng 0,7, ≥ 2 khung</b></p><p class="small soft">trúng 662 · thừa 317 · tổng 979 (+41 %)</p></div><div class="bar" style="width:599px;background:#B9531A"></div><p class="val">41 %</p></div>
+<div class="bar-row"><div class="lab"><p><b>Lồng 0,7, ≥ 3 khung</b></p><p class="small soft">trúng 657 · thừa 212 · tổng 869 (+25 %)</p></div><div class="bar" style="width:394px;background:#B9531A"></div><p class="val">27 %</p></div>
+<div class="bar-row"><div class="lab"><p><b>Thêm khử trùng (bản chốt)</b></p><p class="small soft">trúng 619 · thừa 74 · tổng 693 (−0,4 %)</p></div><div class="bar" style="width:117px;background:#277A4E"></div><p class="val">8 %</p></div>
+</div>
+<p class="lead" style="margin-top:36px">Cấu hình cũ gần đúng về tổng nhờ sót và thừa triệt tiêu nhau. Bản chốt giảm cả hai: thừa từ 170 xuống 74, sót từ 130 xuống 77.</p>
+<p class="source">Thanh: sai trung bình mỗi video. Ước lượng ngoại tuyến trên 22 video cây chín, 696 quả thật. Cây 1 là nhóm chọn tham số; 7 cây giữ riêng: sót + thừa 109 → 57.</p>
+
+</section>
+
+</div>
+<div class="slide" data-id="theo-giai-doan">
+<section id="theo-giai-doan" class="foot">
+<p class="eyebrow">Phần 4 · Số đo</p>
+<h2>Theo giai đoạn của mùa vụ</h2>
+<div class="row" style="gap:48px;align-items:flex-start">
+<table class="dense" style="width:900px;flex:none">
+<tr><th>Giai đoạn</th><th class="r">Quả thật</th><th class="r">Máy đếm</th><th class="r">Trúng</th><th class="r">Thừa</th></tr>
+<tr><td>1 Sau thu hoạch</td><td class="r">0</td><td class="r">0</td><td class="r">0</td><td class="r">0</td></tr>
+<tr><td>2 Ra cơi đọt</td><td class="r">0</td><td class="r">0</td><td class="r">0</td><td class="r">0</td></tr>
+<tr><td>3 Xiết nước, rụng lá</td><td class="r">0</td><td class="r">0</td><td class="r">0</td><td class="r">0</td></tr>
+<tr><td>4 Nhú mắt cua</td><td class="r">0</td><td class="r">1</td><td class="r">0</td><td class="r">1</td></tr>
+<tr><td>5 Nở hoa</td><td class="r">0</td><td class="r">0</td><td class="r">0</td><td class="r">0</td></tr>
+<tr><td>6 Trái non</td><td class="r">92</td><td class="r">7</td><td class="r">7</td><td class="r">0</td></tr>
+<tr><td>7 Nuôi trái</td><td class="r">32</td><td class="r">43</td><td class="r">29</td><td class="r">14</td></tr>
+<tr><td>8 Trái lớn</td><td class="r">32</td><td class="r">48</td><td class="r">32</td><td class="r">16</td></tr>
+<tr><td>Sự cố: rụng lá nặng</td><td class="r">0</td><td class="r">1</td><td class="r">0</td><td class="r">1</td></tr>
+</table>
+<div class="col" style="flex:1;gap:24px">
+<div class="card"><h3>Lượt chạy lại 22/12</h3><p>Không có quả thừa ở cả 6 giai đoạn chưa có quả.</p></div>
+<div class="card"><h3 class="warn-t">Quả non là điểm yếu</h3><p>Quả nhỏ, lá che: chỉ tìm 44 % trong 4 video non và nuôi trái.</p></div>
+</div>
+</div>
+<p class="source">Bảng: cây 1, đường quay đi dạo quanh cây, lần chạy đầu (trước khi khử trùng): thừa ở giai đoạn 4 và sự cố là 1 quả mỗi bên.</p>
+
+</section>
+
+</div>
+<div class="slide" data-id="cay-that">
+<section id="cay-that" class="dark foot">
+<p class="eyebrow">Phần 4 · Số đo</p>
+<h2>Cây thật: video 21</h2>
+<div class="row" style="gap:48px;align-items:flex-start">
+<div class="col" style="gap:16px;flex:none;width:1100px">
+<img class="shot" src="assets/img/v21_8qua.jpg" alt="Tám quả máy đếm trên cây thật của video 21, mỗi quả kèm số khung nhìn thấy và độ cao" style="width:1100px;height:526px;object-fit:contain;background:#12261B">
+<p class="small soft">Quả 8 nằm dưới đất. Ngưỡng 3 khung chọn sau khi xem video 21, nên đây chưa phải phép thử độc lập.</p>
+</div>
+<div class="col" style="gap:24px;flex:1">
+<div class="card"><p class="big">8</p><h3>quả máy đếm</h3><p class="soft">chủ vườn đếm tay 7–8 quả</p></div>
+<div class="card"><h3>Cây chưa có trái</h3><p class="soft">Cây 5, 8, 9: máy đếm 0.</p></div>
+</div>
+</div>
+<p class="source">Video 21 là cây thật duy nhất có số đếm tay. Vườn 29/11 quay lúc chưa có trái.</p>
+
+</section>
+
+</div>
+<div class="slide" data-id="so-dem-canh">
+<section id="so-dem-canh" class="foot">
+<p class="eyebrow">Phần 4 · Số đo</p>
+<h2>Đếm cành: giả lập tốt, cây thật chưa có đáp án</h2>
+<table>
+<tr><th>Phép thử</th><th>Kết quả</th><th>Ghi chú</th></tr>
+<tr><td>Giả lập mức vừa, 5 cây chưa thấy</td><td>đúng 1,00 · tìm thấy 0,87 · đếm 12,2 trên 14</td><td>5 cây không dùng để chỉnh</td></tr>
+<tr><td>Giả lập mức khó</td><td class="warn-t">tìm thấy 0,10: hỏng</td><td>nhiễu tư thế, mất mặt nạ 30 %, lá dày</td></tr>
+<tr><td>Cây thật 2</td><td>14 chắc · 18 phát hiện · khớp 15/16</td><td>tham chiếu 12–16 cành</td></tr>
+<tr><td>Cây thật 3</td><td>12 chắc (1 là rễ) · 14 phát hiện · khớp 7/13</td><td>tham chiếu 3–13 cành</td></tr>
+<tr><td>Cây 3, hai video</td><td>mức 1: 10 cành · mức 2: 7 cành</td><td>chung một dựng 3D</td></tr>
+<tr><td>Lặp lại (khung chẵn, khung lẻ)</td><td>cây 2: 18 và 15 · cây 3: 13 và 12</td><td>khớp nhau 15 và 12</td></tr>
+</table>
+<p class="lead" style="margin-top:36px">Chưa có đếm cành ngoài vườn. Phép thử rỗng (đặt cành ngẫu nhiên) vẫn khớp 6–10 cành.</p>
+<p class="source">Tham chiếu do một tác tử đọc ảnh đánh dấu, không phải đếm ngoài vườn. Trục thân so với trục tham chiếu lệch 0,8–3,3 cm.</p>
+
+</section>
+
+</div>
+<div class="slide" data-id="han-che">
+<section id="han-che" class="dark foot">
+<p class="eyebrow">Phần 5 · Giới hạn</p>
+<h2>Những gì chưa chứng minh được</h2>
+<div class="row" style="flex-wrap:wrap">
+<div class="card" style="width:533px"><h3>Giả lập không phải thật</h3><p class="soft">Điểm giống thật mới 5/10. Số đếm giả lập chưa chứng minh ngoài vườn.</p></div>
+<div class="card" style="width:533px"><h3>Một cây thật có đáp án</h3><p class="soft">Chỉ video 21 có đếm tay; ngưỡng 3 khung chọn sau khi xem nó.</p></div>
+<div class="card" style="width:533px"><h3>Khử trùng có giá</h3><p class="soft">Thừa 189 → 65, nhưng mất 29 quả trúng (589 → 559).</p></div>
+<div class="card" style="width:533px"><h3>Quả non</h3><p class="soft">Chỉ tìm 44 % quả non và quả đang nuôi.</p></div>
+<div class="card" style="width:533px"><h3>Đếm cành</h3><p class="soft">Chưa có đáp án ngoài vườn; mức khó hỏng.</p></div>
+<div class="card" style="width:533px"><h3>Giấy phép</h3><p class="soft">Pi4 và nvdiffrast bị chặn cho dùng thương mại; đang tìm bản thay.</p></div>
+</div>
+<p class="source">Nguồn: báo cáo chốt 22/12, kiểm giấy phép 16/12.</p>
+
+</section>
+
+</div>
+<div class="slide" data-id="xem-thu">
+<section id="xem-thu" class="foot">
+<p class="eyebrow">Phần 5 · Xem thử</p>
+<h2>Bản xem mẫu Durian Twin</h2>
+<table class="dense">
+<tr><th>Cây</th><th>Loại</th><th class="r">Số quả</th></tr>
+<tr><td>Video 21</td><td>thật, có quả</td><td class="r">8 (đếm tay 7–8)</td></tr>
+<tr><td>Video 10</td><td>thật, nhiều quả</td><td class="r">52 (chưa đếm tay)</td></tr>
+<tr><td>Cây 3 và cây 1 (29/11)</td><td>thật, chưa có quả</td><td class="r">0</td></tr>
+<tr><td>Cây 1, trái lớn</td><td>giả lập, có quả</td><td class="r">48 (đáp án 32)</td></tr>
+<tr><td>Cây 2</td><td>giả lập, sai quả</td><td class="r">76 (đáp án 60)</td></tr>
+<tr><td>Cây 3</td><td>giả lập, ít quả</td><td class="r">11 (đáp án 8)</td></tr>
+<tr><td>Cây 8</td><td>giả lập, cây non</td><td class="r">2 (đáp án 2)</td></tr>
+<tr><td>Cây 1, ra hoa</td><td>giả lập, chưa có quả</td><td class="r">0 (đáp án 0)</td></tr>
+</table>
+<div class="card" style="margin-top:24px"><h3>Địa chỉ</h3><p class="lead"><b>https://disk-reach-staff-mean.trycloudflare.com</b></p></div>
+<p class="source">Địa chỉ tạm: đổi mỗi lần chạy lại và chỉ mở khi máy nhà bật. Bản xem mẫu, chưa nhận video mới.</p>
+
+</section>
+
+</div>
+</div>
+<div id="notes"></div>
+<div id="hud"><button id="prev">◀</button><span><b id="cur">1</b> / <span id="tot"></span></span><button id="next">▶</button>
+<span id="sec"></span><span class="sp"></span><span>← → đổi slide · N ghi chú · F toàn màn hình · P in ra PDF</span>
+<button id="bn">Ghi chú</button></div>
+<script>
+const NOTES=["Mở đầu: hôm nay trình bày bốn phần. Một, cây giả lập (dựng thế nào, giống đời thật đến đâu). Hai, video quay thật và video giả lập. Ba, ba thuật toán của dự án. Bốn, bảng số đo đếm quả và đếm cành, kèm giới hạn.", "Con số 88,4 % là tỉ lệ quả thật mà máy tìm thấy (trong 30 cm). Tổng đếm 624 so với 632 thật: gần đúng nhờ khử trùng, nhưng 65 quả thừa và 73 quả sót vẫn còn, chỉ là gần cân bằng. Đây là số trên giả lập, không phải trên vườn thật.", "Lý do chính: ngoài vườn chưa có đếm tay đủ nhiều, và mỗi lần sửa thuật toán phải quay lại. Giả lập cho đáp án chính xác từng quả. Nhưng giả lập không thay được vườn thật; slide sau nói rõ giống đến đâu.", "Cây không quét từ cây thật: sinh theo quy tắc, rồi dán lá, vỏ, quả lấy từ ảnh thật. Người quay là lưới MakeHuman với chuyển động từ kho dữ liệu mocap. Điện thoại giả thêm nhoè, rung tay, nén JPEG như máy thật.", "Bảng này cho thấy mười một cây khác nhau về số quả (2 đến 60) và dạng tán. Máy thường đếm thừa nhiều hơn sót; cây 10 và 11 dùng mã có khử trùng nên thừa ít. Cột trúng là quả máy đếm nằm trong 30 cm quả thật.", "Cây thật trong giả lập đổi theo mùa: sau thu hoạch, ra cơi, xiết nước rụng lá, mắt cua, hoa, trái non, nuôi trái, trái lớn. Mỗi giai đoạn quay một video và cho qua pipeline. Giai đoạn không quả là phép thử quan trọng: máy không được bịa ra quả.", "Phải nói thẳng: giả lập chưa giống vườn thật. Gai quả đã gần hơn, nhưng tán, lá, cành vẫn lộ là đồ dựng. Vì thế số đếm trên giả lập chỉ cho biết thuật toán xử lý hình học thế nào, chưa chứng minh nó đúng ngoài vườn.", "Video thật có hai bộ. Bộ đầu quay nhanh, trong đó video 21 là video duy nhất mình có đáp án đếm tay. Bộ 29/11 quay đầy đủ từng cây nhưng chưa có trái, nên dùng để thử dựng 3D, đếm cành, và xác nhận máy đếm 0 khi không có quả.", "Video giả lập có 46 video chính ở 1080×1920, thêm 10 bản nhỏ 540×960. Mỗi video qua cùng đường pipeline: tách khung, SAM 3, Pi4, gộp quả. Máy dựng không được xem đáp án; đáp án chỉ dùng chấm.", "Pipeline gồm sáu bước. Ba thuật toán của dự án nằm ở bước gộp quả trong 3D, đếm cành, và hỗ trợ người quay. SAM 3 và Pi4 là mô hình có sẵn bên ngoài.", "Ý chính: một quả thật được thấy nhiều khung từ nhiều hướng, còn nhiễu chỉ thoáng qua. Vì vậy lọc theo số khung và gộp theo vị trí 3D. Ngưỡng 3 khung và tham số khử trùng được chọn trên cây 1; các cây khác giữ riêng để kiểm.", "Đếm cành khó hơn đếm quả vì cành che nhau và bị lá phủ. Ý tưởng: mọi cành đều bắt đầu từ thân, nên tìm trục thân trước, rồi tìm chỗ cành toả ra. Mỗi chỗ nhiều khung bỏ phiếu thì mới nhận.", "Mặt nạ phủ màu lên màn hình khi quay: đỏ là chưa quay, xanh là đã đủ. Người quay đi tới đâu mặt nạ tan tới đó. Kết quả cho thấy mặt nạ giúp quay nhanh hơn, nhưng độ phủ quả đã gần bão hoà nên chưa chứng minh được số đếm tốt hơn.", "Hai cột cuối là hai thước đo chính: tìm thấy 88,4 % quả thật, và 89,6 % số máy đếm là quả thật. Nhóm giữ riêng (cây 2–9) không kém nhóm chọn tham số, nhưng chỉ có một lượt chạy mỗi video và chưa có đếm tay ngoài vườn.", "Số đếm tổng gần đúng chưa nói lên nhiều: cấu hình cũ có tổng lệch +6 % nhưng thừa 170 và sót 130. Bản chốt (lồng 0,7, ít nhất 3 khung, khử trùng) trúng nhiều hơn một chút và thừa ít hơn một nửa. Số trong trang này là ước lượng ngoại tuyến; lượt chạy lại thật trên máy thuê ở trang trước cho kết quả khớp.", "Bảng là lần chạy đầu trên cây 1, trước khi thêm khử trùng. Hai quả thừa ở giai đoạn mắt cua và sự cố rụng lá nặng nằm trong lần chạy này; ở lượt chạy lại 22/12 với bản chốt, các giai đoạn chưa có quả đều đếm 0. Điểm yếu thật là quả non nhỏ.", "Đây là cây thật duy nhất có đối chiếu: máy đếm 8, chủ vườn đếm 7 đến 8. Một quả nằm dưới đất. Đếm theo mã định danh 2D ban đầu ra 14, nên gộp trong 3D là chỗ có ích. Cần thêm nhiều cây thật có đếm tay trước khi kết luận.", "Trên giả lập mức vừa, đếm cành rất chính xác. Ở mức khó thì hỏng. Trên cây thật chỉ có tham chiếu do mình đánh dấu bằng mắt qua ảnh, và phép thử rỗng vẫn khớp được 6 đến 10 cành nên khớp tham chiếu không chứng minh nhiều.", "Phần này nói thẳng điều chưa làm được. Bước tiếp theo hợp lý là quay thêm nhiều cây thật có quả và đếm tay, rồi thay Pi4 bằng mô hình dùng được thương mại.", "Bản xem mẫu công khai qua Cloudflare: chín cây dựng sẵn, gồm cây thật và cây giả lập, có quả và không quả. Số quả là số máy đếm, không phải đếm tay (trừ ghi chú). Muốn địa chỉ cố định cần tài khoản Cloudflare."], SEC={"cover": "Tóm tắt kết quả", "vi-sao-gia-lap": "Cây giả lập: dựng thế nào, giống đời thật đến đâu", "video-that": "Video quay thật và video giả lập", "pipeline": "Ba thuật toán của dự án", "so-dem-qua": "Bảng số đo đếm quả và đếm cành", "han-che": "Giới hạn và xem thử"}, IDS=["cover", "tom-tat", "vi-sao-gia-lap", "cach-dung", "cac-kieu-cay", "vong-doi", "gia-vs-that", "video-that", "video-gia-lap", "pipeline", "tt-dem-qua", "tt-dem-canh", "tt-ho-tro-quay", "so-dem-qua", "cai-tien", "theo-giai-doan", "cay-that", "so-dem-canh", "han-che", "xem-thu"];
+const S=[...document.querySelectorAll('.slide')]; let i=0;
+const $=id=>document.getElementById(id);
+function fit(){const k=Math.min(innerWidth/1920,(innerHeight-34)/1080);$('stage').style.transform='scale('+k+')';$('stage').style.left=(innerWidth-1920*k)/2+'px';$('stage').style.top=(innerHeight-34-1080*k)/2+'px'}
+function show(n){i=Math.max(0,Math.min(S.length-1,n));S.forEach((s,k)=>s.classList.toggle('on',k===i));$('cur').textContent=i+1;$('notes').textContent=NOTES[i]||'';
+ let s='';for(let k=i;k>=0;k--) if(SEC[IDS[k]]){s=SEC[IDS[k]];break} $('sec').textContent=s?'· '+s:'';history.replaceState(null,'','#'+IDS[i])}
+$('tot').textContent=S.length;addEventListener('resize',fit);fit();
+$('prev').onclick=()=>show(i-1);$('next').onclick=()=>show(i+1);$('bn').onclick=()=>$('notes').classList.toggle('on');
+addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='PageDown'||e.key===' ')show(i+1);else if(e.key==='ArrowLeft'||e.key==='PageUp')show(i-1);
+ else if(e.key==='Home')show(0);else if(e.key==='End')show(S.length-1);else if(e.key==='n'||e.key==='N')$('notes').classList.toggle('on');
+ else if(e.key==='f'||e.key==='F'){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}else if(e.key==='p'||e.key==='P')print()});
+addEventListener('hashchange',()=>{const k=IDS.indexOf(location.hash.slice(1));if(k>=0)show(k)});
+show(Math.max(0,IDS.indexOf(location.hash.slice(1))));
+</script></body></html>

@@ -1,0 +1,16 @@
+<section id="tt-dem-qua" class="foot">
+<p class="eyebrow">Phần 3 · Thuật toán 1</p>
+<h2>Đếm quả bằng gộp trong 3D</h2>
+<div class="row" style="gap:48px;align-items:flex-start">
+<div class="col" style="flex:1;gap:16px">
+<div class="card step"><p class="num">1</p><p>SAM 3 tìm quả trên từng khung (câu hỏi “durian”) và nối mặt nạ thành chuỗi.</p></div>
+<div class="card step"><p class="num">2</p><p>Pi4 cho tư thế máy; mỗi chuỗi thành một điểm trong không gian 3D.</p></div>
+<div class="card step"><p class="num">3</p><p>Hai chuỗi chồng lên nhau trong 3D (độ lồng 0,7) là cùng một quả: gộp lại.</p></div>
+<div class="card step"><p class="num">4</p><p>Chỉ giữ quả thấy ít nhất 3 khung; chuỗi 2 khung phần lớn là nhiễu.</p></div>
+<div class="card step"><p class="num">5</p><p>Khử trùng: gộp các cụm sát nhau mà thật ra là một quả.</p></div>
+</div>
+<img class="shot" src="../../assets/img/qua_48.jpg" alt="48 cụm máy đếm trên cây giả lập 1, viền xanh là trúng quả thật, viền đỏ là thừa; mỗi ô ghi số khung nhìn thấy" style="width:427px;height:640px;object-fit:cover;flex:none">
+</div>
+<p class="source">Hình: 48 cụm máy đếm trên cây 1, lần chạy đầu trước khi khử trùng (xanh trúng, đỏ thừa). Quả trúng thường thấy hàng chục khung, quả thừa phần lớn chỉ vài khung.</p>
+<aside>Ý chính: một quả thật được thấy nhiều khung từ nhiều hướng, còn nhiễu chỉ thoáng qua. Vì vậy lọc theo số khung và gộp theo vị trí 3D. Ngưỡng 3 khung và tham số khử trùng được chọn trên cây 1; các cây khác giữ riêng để kiểm.</aside>
+</section>
