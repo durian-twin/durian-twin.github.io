@@ -1,0 +1,60 @@
+{
+ "trees": [
+  "demo_that_co_qua_v21",
+  "demo_that_nhieu_qua_v10",
+  "demo_that_khong_qua_cay3",
+  "demo_that_khong_qua_cay1",
+  "demo_gia_co_qua_cay1",
+  "demo_gia_sai_qua_cay2",
+  "demo_gia_it_qua_cay3",
+  "demo_gia_cay_non_cay8",
+  "demo_gia_ra_hoa_cay1"
+ ],
+ "meta": {
+  "demo_that_co_qua_v21": {
+   "name": "Cây THẬT · có quả · video 21 (đếm tay 7–8)",
+   "kind": "thật",
+   "note": "Cây thật, quay bằng điện thoại. Người đếm tay 7–8 quả; máy đếm theo khoảng 8–9."
+  },
+  "demo_that_nhieu_qua_v10": {
+   "name": "Cây THẬT · nhiều quả · video 10 (chưa đếm tay)",
+   "kind": "thật",
+   "note": "Cây thật nhiều quả; chưa có đếm tay nên số là số máy đếm."
+  },
+  "demo_that_khong_qua_cay3": {
+   "name": "Cây THẬT · chưa có quả · Cây 3 (vườn 29/11)",
+   "kind": "thật",
+   "note": "Cây sầu riêng lớn, lúc quay chưa có trái: 0 quả là đúng."
+  },
+  "demo_that_khong_qua_cay1": {
+   "name": "Cây THẬT · chưa có quả · Cây 1 non (vườn 29/11)",
+   "kind": "thật",
+   "note": "Cây sầu riêng non, chưa có trái: 0 quả là đúng."
+  },
+  "demo_gia_co_qua_cay1": {
+   "name": "Cây GIẢ LẬP · có quả · đáp án 32",
+   "kind": "giả lập",
+   "note": "Cây trong thế giới Unity, đi qua đúng pipeline như video thật. Đáp án 32 quả; máy đếm 48 (trúng 32, thừa 16)."
+  },
+  "demo_gia_sai_qua_cay2": {
+   "name": "Cây GIẢ LẬP · sai quả · đáp án 60",
+   "kind": "giả lập",
+   "note": "Cây giả lập sai quả. Đáp án 60; máy đếm 76 (trúng 59, thừa 17)."
+  },
+  "demo_gia_it_qua_cay3": {
+   "name": "Cây GIẢ LẬP · ít quả · đáp án 8",
+   "kind": "giả lập",
+   "note": "Cây giả lập ít quả. Đáp án 8; máy đếm 11 (trúng 8, thừa 3)."
+  },
+  "demo_gia_cay_non_cay8": {
+   "name": "Cây GIẢ LẬP · cây non · đáp án 2",
+   "kind": "giả lập",
+   "note": "Cây non trong thế giới Unity. Đáp án 2 quả; máy đếm 2."
+  },
+  "demo_gia_ra_hoa_cay1": {
+   "name": "Cây GIẢ LẬP · ra hoa, chưa quả · đáp án 0",
+   "kind": "giả lập",
+   "note": "Cây giả lập giai đoạn nở hoa, chưa có quả: đáp án 0, máy đếm 0."
+  }
+ }
+}

@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Đếm cành · Durian Twin</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="branches.css">
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand"><svg width="16" height="16" viewBox="0 0 16 16"><path d="M8 1l6 3.5v7L8 15l-6-3.5v-7z" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="8" cy="8" r="2.2" fill="currentColor"/></svg><b>DURIAN</b><span>TWIN · ĐẾM CÀNH</span></div>
+    <div class="tb-group"><label>Bộ đếm</label><select id="setSel"></select><span class="chip" title="Chỉ tính cành do người đánh dấu, hoặc đề xuất của máy đã được người nhận">người quyết định · máy đề xuất</span></div>
+    <div class="spacer"></div>
+    <a class="tb-btn" id="back" href="./">◂ Mô hình 3D</a>
+    <button class="tb-btn primary" id="newBtn">＋ Đếm cành từ video</button>
+  </header>
+
+  <div class="bwork">
+    <aside class="dock bl"><div class="dock-h"><span>Số cành từ thân</span></div><div class="dock-b" id="left"></div></aside>
+
+    <section class="bcenter">
+      <div class="vp-toolbar">
+        <span class="tlabel">Bấm để</span>
+        <div class="seg" id="modeSeg">
+          <button data-mode="mark" class="on" title="Bấm vào chỗ cành mọc ra từ thân (Q)">Đánh dấu cành</button>
+          <button data-mode="review" title="Nhận, gộp hoặc bỏ từng cành máy đề xuất (A)">Duyệt đề xuất</button>
+          <button data-mode="trunk" title="Bấm mép trái rồi mép phải của thân (T)">Mép thân</button>
+          <button data-mode="ground" title="Bấm vào gốc thân sát mặt đất (G)">Mặt đất</button>
+        </div>
+        <span class="tsep"></span>
+        <label class="tl-chk"><input type="checkbox" id="showBack" checked> cành mọc phía khuất</label>
+        <label class="tl-chk" id="autoChk" title="Tắt để nhìn ảnh gốc (H)" hidden><input type="checkbox" id="showAuto" checked> đường máy vẽ</label>
+        <button class="tb-btn sm" id="fitBtn" title="Vừa khung (F). Cuộn chuột để phóng to, kéo để dời.">Vừa khung</button>
+        <div class="spacer"></div>
+        <span class="dim mono" id="finfo"></span>
+      </div>
+      <div class="viewer" id="viewer">
+        <svg id="stage" preserveAspectRatio="xMidYMid meet"></svg>
+        <div class="banner" id="banner" hidden></div>
+        <div class="pop" id="pop" hidden></div>
+        <div class="empty" id="empty" hidden><h2>Chưa có bộ đếm nào</h2><p>Bấm “＋ Đếm cành từ video” và chọn video quay gần thân cây.</p></div>
+      </div>
+      <div class="fnav">
+        <button class="ib" id="prev" title="Khung trước (←, Shift: 10 khung)">⏮</button>
+        <input type="range" id="fr" min="1" max="1" value="1">
+        <button class="ib" id="next" title="Khung sau (→)">⏭</button>
+      </div>
+      <div class="strip" id="strip"></div>
+    </section>
+
+    <aside class="dock br"><div class="dock-h"><span id="rTitle">Cành đang chọn</span></div><div class="dock-b" id="right"></div></aside>
+  </div>
+
+  <footer class="status"><span id="hint"></span><span class="spacer"></span><span id="msg" class="mono"></span></footer>
+</div>
+
+<div class="modal" id="newModal" hidden>
+  <div class="sheet wide">
+    <div class="sheet-h"><h3>Đếm cành từ video thân cây</h3><button class="ib" data-close>✕</button></div>
+    <label class="field">Video có sẵn trên máy<select id="vidSel"></select></label>
+    <label class="field">…hoặc tải video mới<input type="file" id="file" accept="video/*,.mov,.mp4,.m4v,.mkv,.avi"></label>
+    <label class="field">Tên bộ đếm<input id="newName" placeholder="vd. Cây 3 — thân"></label>
+    <label class="field">Gắn với cây trong mô hình 3D (không bắt buộc)<select id="treeLink"></select></label>
+    <div class="hint">Quay dọc, đứng gần thân (0,5–1,5 m), đi chậm quanh thân và từ gốc lên cao, khoảng 1 phút. Máy này cần vài phút (GPU). Xong rồi bạn đánh dấu mép thân (ít nhất 6 chỗ), sau đó bấm vào từng chỗ cành mọc ra; hoặc bấm “Tìm cành tự động” rồi duyệt từng đề xuất.</div>
+    <div class="bar"><div id="upBar"></div></div>
+    <div class="sheet-f"><span id="upMsg" class="dim"></span><button class="tb-btn primary" id="go">Bắt đầu</button></div>
+    <div class="jobs" id="jobs"></div>
+  </div>
+</div>
+
+<script type="module" src="branches.js"></script>
+</body>
+</html>
